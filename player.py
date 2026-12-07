@@ -7,13 +7,10 @@ class Player:
     def add_to_hand(self, domino):
         self.hand.append(domino)
 
-    def put_card(self, card, border):
-        if((card.up == border.left and card.down == border.right) or (card.down == border.left and card.up == border.right)):
-            #game
-            side =input("choose a side to put the card on (left or right): ")
-            if(side == "left"):
-                border.add_left(card)
-            elif(side == "right"):
-                border.add_right(card)
-            self.hand.remove(card)
+    def check_borderSides(self, card, border):
+       if border.left == -1 and border.right == -1:
+           return True
+       
+    def sum_of_hand(self):
+        return sum(domino.up + domino.down for domino in self.hand)        
         
