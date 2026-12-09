@@ -2,7 +2,7 @@ import domino as d
 import player as p
 import random
 class Game:
-    def _init__(self):
+    def _init__(self):  
         self.players = []
         self.border = d.border()
         self.index_current_player = 0
@@ -20,7 +20,8 @@ class Game:
         random.shuffle(self.dominoes_bank)
         for player in self.players:
             for i in range(7):
-                player.score = 0
+                #  مفروض تطلع بره 
+                player.score = 0 
                 player.add_to_hand(self.dominoes_bank.pop())
 
     def restart_round(self):
@@ -35,7 +36,17 @@ class Game:
     def update_score(self):
           self.players[self.index_current_player].score += self.players[self.index_current_player - 1].sum_of_hand() 
           self.players[self.index_current_player - 1 ].score += self.players[self.index_current_player].sum_of_hand()
+    # def update_score(self): دى اوضح واحسا 
+    # current_player = self.players[self.index_current_player]
+    # previous_player = self.players[
+    #     (self.index_current_player - 1) % len(self.players)
+    # ]
+    # current_points = current_player.sum_of_hand()
+    # previous_points = previous_player.sum_of_hand()
+    # current_player.score += previous_points
+    # previous_player.score += current_points   
     
+    # دى حاله واحده من حالات القفل لازم نعمل فى حسابنا البنك 
     def end_round(self):
         if len(self.players[self.index_current_player].hand) == 0:
             self.update_score()
@@ -52,7 +63,11 @@ class Game:
         return False
     
     def switch_player(self):
-        self.index_current_player = self.index_current_player - 1 
+        self.index_current_player = self.index_current_player - 1
+        # دى افضل  
+#     self.index_current_player = (
+#     self.index_current_player + 1
+# ) % len(self.players)
 
     
     def end_game(self):
