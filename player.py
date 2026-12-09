@@ -1,3 +1,5 @@
+import ai as a
+
 class Player:
     def __init__(self, name, is_computer=False):
         self.name = name
@@ -14,4 +16,6 @@ class Player:
        
     def sum_of_hand(self):
         return sum(domino.up + domino.down for domino in self.hand)        
+
+
         
