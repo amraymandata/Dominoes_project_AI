@@ -5,8 +5,7 @@ class Player:
         self.name = name
         self.hand = []
         self.score = 0
-        is_computer = False 
-        # self.is_computer = is_computer
+        self.is_computer = is_computer
     def add_to_hand(self, domino): #توزيع الورق 
         self.hand.append(domino)
 
