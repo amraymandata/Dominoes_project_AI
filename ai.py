@@ -1,6 +1,6 @@
 class DominoAI:
 
-    def get_legal_moves(self, hand, border):
+    def get_legal_moves(self, hand, border):    #نشوف ايه اللعب اللي ممكن الكمبيوتر نفسه يلعبها
         moves = []
 
         if border.left == -1 and border.right == -1:
@@ -17,7 +17,7 @@ class DominoAI:
 
         return moves
 
-    def new_ends(self, card, side, border):
+    def new_ends(self, card, side, border):    #شكل اللعب المتاح لي على الارض
 
         new_left = border.left
         new_right = border.right
@@ -40,11 +40,11 @@ class DominoAI:
 
         return new_left, new_right
 
-    def unseen_matching_count(self, number, hand, border):
-        known = set()
+    def unseen_matching_count(self, number, hand, border):      #
+        known = set()     #بنجمع الورق اللي احنا عارفينه
 
         for card in hand:
-            known.add(tuple(sorted((card.up, card.down))))
+            known.add(tuple(sorted((card.up, card.down))))      #بنضيف الورق اللي عارفينه
 
         for card in border.cards_on_border:
             known.add(tuple(sorted((card.up, card.down))))
@@ -53,21 +53,21 @@ class DominoAI:
         for first in range(7):
             for second in range(first, 7):
                 pair = (first, second)
-                if pair not in known and number in pair:
+                if pair not in known and number in pair:         #بنشوف الورق لو مش عارفينه بنزود كاونتر
                     count += 1
 
         return count
 
-    def evaluate_move(self, card, side, hand, border):
+    def evaluate_move(self, card, side, hand, border):       #بيدي قيم لللعب الحلو عشان يعرف ايه احلى لعبة يلعبها 
         new_left, new_right = self.new_ends(card, side, border)
 
         remaining_hand = []
 
-        for remain in hand:
+        for remain in hand:      
             if remain is not card:
-             remaining_hand.append(remain)
+             remaining_hand.append(remain)     #بنحدث الورق اللي ف ايد الكمبيوتر بعد ما بيلعب اللعبة
 
-        future_moves = 0
+        future_moves = 0         #بيعمل حساب اللعب اللي اقدر العبه بعد كدة
         for other in remaining_hand:
             can_play_left = (
                 other.up == new_left or other.down == new_left
@@ -78,21 +78,21 @@ class DominoAI:
             if can_play_left or can_play_right:
                 future_moves += 1
 
-        points = card.up + card.down
+        points = card.up + card.down          
 
         left_risk = self.unseen_matching_count(new_left, hand, border)
         right_risk = self.unseen_matching_count(new_right, hand, border)
         opponent_risk = left_risk + right_risk
 
-        score = (points * 2) + (future_moves * 4) - (opponent_risk * 1.5)
+        score = (points * 2) + (future_moves * 4) - (opponent_risk * 1.5)       #بيحسب سكور وهمي لكل لعبة يقدر يلعبها
 
         return score
 
-    def choose_move(self, hand, border):
+    def choose_move(self, hand, border):         #بيختار لعبة فعلية يلعبها
         moves = self.get_legal_moves(hand, border)
 
         if not moves:
-            return None
+            return False
 
         best_card = None
         best_side = None
