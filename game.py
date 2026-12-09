@@ -51,10 +51,9 @@ class Game:
         (self.index_current_player - 1) % len(self.players)
     ]
      current_player.score += previous_player.sum_of_hand()
-    
-  #نهاية الراوند بس اللعبة لسة ماخلصتش
 
-    def end_round(self):
+
+    def end_round(self):    #نهاية الراوند بس اللعبة لسة ماخلصتش
      current_player = self.players[self.index_current_player]
     # Case 1: A player finished all dominoes
      if len(current_player.hand) == 0:
@@ -105,7 +104,7 @@ class Game:
         legal_moves = self.ai.get_legal_moves(
             player.hand, self.border
         )
-     return True
+        return True
         
 
 
