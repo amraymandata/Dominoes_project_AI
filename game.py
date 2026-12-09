@@ -1,6 +1,7 @@
 import domino as d
 import player as p
 import random
+import ai as a
 class Game:
     def __init__(self):  
         self.players = []
@@ -8,7 +9,8 @@ class Game:
         self.index_current_player = 0
         self.max_score = 101
         self.dominoes_bank = []
-        
+        self.ai = a.DominoAI()
+
     def add_player(self, player):
         self.players.append(player)
 
@@ -74,3 +76,21 @@ class Game:
             if player.score >= self.max_score:
                 return True
         return False
+   
+    def Pull_cards(self,player):
+        legal_moves = self.a.get_legal_moves(player.hand, self.border)
+        while not legal_moves:
+            if len(self.dominoes_bank) == 0:
+                return False
+            domino = self.dominoes_bank.pop()
+            player.add_to_hand(domino)
+            legal_moves = self.ai.get_legal_moves(player.hand, self.border)
+
+        return True
+        
+
+
+
+        
+
+
