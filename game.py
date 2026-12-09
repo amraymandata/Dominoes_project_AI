@@ -52,20 +52,36 @@ class Game:
     ]
      current_player.score += previous_player.sum_of_hand()
     
-    def end_round(self):   #نهاية الراوند بس اللعبة لسة ماخلصتش
-        if len(self.players[self.index_current_player].hand) == 0:
-            self.update_score()
-            return True
-        if self.border.left == self.border.right:
+  #نهاية الراوند بس اللعبة لسة ماخلصتش
 
-            check_counter = 0
-            for domino in self.border.cards_on_border:
-                if domino.up == self.border.left or domino.down == self.border.left:
-                    check_counter += 1
-            if check_counter == 7:
-                self.update_score()
-                return True
-        return False
+    def end_round(self):
+     current_player = self.players[self.index_current_player]
+    # Case 1: A player finished all dominoes
+     if len(current_player.hand) == 0:
+        self.update_score()
+        return True
+    # Case 2: Bank is empty
+     if len(self.dominoes_bank) == 0:
+        # Check if all players have no legal moves
+        for player in self.players:
+            legal_moves = self.ai.get_legal_moves(
+                player.hand, self.border
+            )
+            if legal_moves:
+                return False
+        # Game is blocked
+        player1 = self.players[0]
+        player2 = self.players[1]
+        points1 = player1.sum_of_hand()
+        points2 = player2.sum_of_hand()
+        if points1 < points2:
+            self.index_current_player = 0
+            self.update_score()
+        elif points2 < points1:
+            self.index_current_player = 1
+            self.update_score()
+        return True
+     return False
     
     def switch_player(self):      #تبديل الادوار
      self.index_current_player = (
@@ -86,7 +102,10 @@ class Game:
             player.add_to_hand(domino)
             legal_moves = self.ai.get_legal_moves(player.hand, self.border)
 
-        return True
+        legal_moves = self.ai.get_legal_moves(
+            player.hand, self.border
+        )
+     return True
         
 
 
