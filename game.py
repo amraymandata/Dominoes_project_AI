@@ -93,7 +93,7 @@ class Game:
         return False
    
     def Pull_cards(self,player):    #السحب من البنك
-        legal_moves = self.a.get_legal_moves(player.hand, self.border)
+        legal_moves = self.ai.get_legal_moves(player.hand, self.border)
         while not legal_moves:
             if len(self.dominoes_bank) == 0:
                 return False
@@ -105,7 +105,108 @@ class Game:
             player.hand, self.border
         )
         return True
-        
+    def play(self, card_index=None, choice=None):
+
+     if not self.players:
+        return
+
+     if not self.border.cards_on_border and not any(player.hand for player in self.players):
+        self.start_game()
+
+     player = self.players[self.index_current_player]
+
+    # 1. Get legal moves
+     legal_moves = self.ai.get_legal_moves(player.hand, self.border)
+
+    # 2. Draw cards if no legal moves
+     if not legal_moves:
+        has_move = self.Pull_cards(player)
+
+        if has_move:
+            legal_moves = self.ai.get_legal_moves(player.hand, self.border)
+
+    # 3. If no moves, check round
+     if not legal_moves:
+
+        if self.end_round():
+
+            if self.end_game():
+                return
+
+            self.restart_round()
+
+        else:
+            self.switch_player()
+
+        return
+
+    # 4. Choose move
+     if player.is_computer:
+
+        card, side = self.ai.choose_move(player.hand, self.border)
+
+        if card is None:
+            return
+
+     else:
+
+        if card_index is None or card_index < 0 or card_index >= len(player.hand):
+            return
+
+        card = player.hand[card_index]
+
+        # First move
+        if not self.border.cards_on_border:
+            side = "first"
+
+        else:
+
+            if choice not in [1, 2]:
+                return
+
+            if choice == 1:
+                side = "left"
+            else:
+                side = "right"
+
+            # Check if selected card can be played on chosen side
+            if (card, side) not in legal_moves:
+                return
+
+    # 5. Place domino on border
+     if side == "first":
+
+        self.border.cards_on_border.append(card)
+        self.border.left = card.down
+        self.border.right = card.up
+
+     elif side == "left":
+
+        if card.up != self.border.left:
+            card.flip()
+
+        self.border.add_left(card)
+
+     elif side == "right":
+
+        if card.down != self.border.right:
+            card.flip()
+
+        self.border.add_right(card)
+
+    # 6. Remove card from hand
+     player.hand.remove(card)
+
+    # 7. Check if round ended
+     if self.end_round():
+
+        if self.end_game():
+            return
+
+        self.restart_round()
+
+     else:
+        self.switch_player()    
 
 
 

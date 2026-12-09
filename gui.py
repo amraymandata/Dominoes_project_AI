@@ -14,14 +14,11 @@ class DominoGUI:
         # تجهيز اللوجيك الخاص بك
         self.game = g.Game()
         self.player1 = p.Player("You")
-        self.player2 = p.Player("Computer", in_computer=True)
+        self.player2 = p.Player("Computer", is_computer=True)
         self.game.add_player(self.player1)
         self.game.add_player(self.player2)
 
         self.selected_card = None
-        self.target_score = 50
-        self.total_scores = [0, 0]
-        self.round_over = False
 
         self._build_ui()
         self.new_round()
@@ -66,11 +63,11 @@ class DominoGUI:
 
         btn_style = {"font": ("Arial", 11, "bold"), "padx": 12, "pady": 6, "cursor": "hand2"}
 
-        self.left_button = tk.Button(ctrl_frame, text="Play Left", bg="#2a9d8f", fg="white",
+        self.left_button = tk.Button(ctrl_frame, text="Play Left", bg="#777777", fg="white", state=tk.DISABLED,
                                      command=lambda: self.play_card("left"), **btn_style)
         self.left_button.pack(side=tk.LEFT, padx=5)
 
-        self.right_button = tk.Button(ctrl_frame, text="Play Right", bg="#2a9d8f", fg="white",
+        self.right_button = tk.Button(ctrl_frame, text="Play Right", bg="#777777", fg="white", state=tk.DISABLED,
                                       command=lambda: self.play_card("right"), **btn_style)
         self.right_button.pack(side=tk.LEFT, padx=5)
 
@@ -100,15 +97,14 @@ class DominoGUI:
         self.board_inner.bind("<Configure>", lambda e: self.board_canvas.configure(scrollregion=self.board_canvas.bbox("all")))
 
     def reset_match(self):
-        self.total_scores = [0, 0]
         self.new_round()
 
     def new_round(self):
-        self.game.start_game()
+        self.game.start_game()   # بتصفّر الاسكور وتوزّع الورق من الأول
         self.selected_card = None
-        self.round_over = False
-        self.status_label.config(text="A new round has started. Your turn!")
+        self.status_label.config(text="A new game has started.")
         self.refresh_ui()
+        self._schedule_computer()
 
     # ---------- رسم النقط على القطعة ----------
     def _draw_pips(self, cv, x0, y0, size, n, color, horizontal):
@@ -143,7 +139,7 @@ class DominoGUI:
         border_w = 3 if is_selected else 1
 
         half = 44  # حجم نص القطعة
-        is_double = (card.left == card.right)
+        is_double = (card.up == card.down)
         vertical = is_hand or is_double
 
         if vertical:
@@ -155,13 +151,15 @@ class DominoGUI:
         cv.create_rectangle(1, 1, w - 1, h - 1, outline=border_color, width=border_w)
 
         if vertical:
+            # فوق = up ، تحت = down
             cv.create_line(6, half, w - 6, half, fill="#333333", width=2)
-            self._draw_pips(cv, 0, 0, half, card.left, "#1d3557", False)
-            self._draw_pips(cv, 0, half, half, card.right, "#e63946", False)
+            self._draw_pips(cv, 0, 0, half, card.up, "#1d3557", False)
+            self._draw_pips(cv, 0, half, half, card.down, "#e63946", False)
         else:
+            # على اللوحة: الشمال = down ، اليمين = up (زي ما play بتحطها)
             cv.create_line(half, 6, half, h - 6, fill="#333333", width=2)
-            self._draw_pips(cv, 0, 0, half, card.left, "#1d3557", True)
-            self._draw_pips(cv, half, 0, half, card.right, "#e63946", True)
+            self._draw_pips(cv, 0, 0, half, card.down, "#1d3557", True)
+            self._draw_pips(cv, half, 0, half, card.up, "#e63946", True)
 
         if is_hand:
             cv.config(cursor="hand2")
@@ -170,9 +168,11 @@ class DominoGUI:
         return cv
 
     def refresh_ui(self):
+        bank_count = len(self.game.dominoes_bank)
+
         self.bot_label.config(text=f"Computer: {len(self.player2.hand)} tiles")
-        self.bank_label.config(text=f"Bank: {len(self.game.dominoesbank)}")
-        self.score_label.config(text=f"Score -> {self.player1.name}: {self.total_scores[0]} | {self.player2.name}: {self.total_scores[1]}")
+        self.bank_label.config(text=f"Bank: {bank_count}")
+        self.score_label.config(text=f"Score -> {self.player1.name}: {self.player1.score} | {self.player2.name}: {self.player2.score}")
 
         # Show the backs of the computer's tiles and bank tiles.
         for frame in (self.computer_cards_frame, self.bank_cards_frame):
@@ -186,12 +186,12 @@ class DominoGUI:
         # البنك بشكل رأسي
         tk.Label(self.bank_cards_frame, text="Bank:", fg="white",
                  bg="#491017", font=("Arial", 10, "bold")).pack(side=tk.TOP, pady=(0, 4))
-        self._show_hidden_cards(self.bank_cards_frame, len(self.game.dominoesbank), vertical=True)
+        self._show_hidden_cards(self.bank_cards_frame, bank_count, vertical=True)
 
         # تحديث اللوحة
         for w in self.board_inner.winfo_children():
             w.destroy()
-        for card in self.game.border.list:
+        for card in self.game.border.cards_on_border:
             self._create_card_widget(self.board_inner, card, is_hand=False).pack(side=tk.LEFT, padx=3)
 
         # تحديث يد اللاعب
@@ -214,135 +214,112 @@ class DominoGUI:
                 card_back.pack(side=tk.LEFT, padx=2)
             card_back.pack_propagate(False)
 
+    # ---------- الربط مع game.play ----------
+    def _valid_sides(self, card):
+        """بترجّع الجهات اللي الكارد دي تنفع فيها: {"left"} أو {"right"} أو الاتنين."""
+        legal = self.game.ai.get_legal_moves(self.player1.hand, self.game.border)
+        return {side for c, side in legal if c == card}
+
     def _update_side_buttons(self):
-        left_enabled = False
-        right_enabled = False
+        both_sides = False
+        if self.selected_card and self.game.index_current_player == 0:
+            sides = self._valid_sides(self.selected_card)
+            both_sides = ("left" in sides and "right" in sides)
 
-        if self.selected_card and self.game.border.list:
-            first_card = self.game.border.list[0]
-            last_card = self.game.border.list[-1]
-
-            left_value = first_card.left
-            right_value = last_card.right
-
-            left_enabled = (self.selected_card.left == left_value or
-                            self.selected_card.right == left_value)
-            right_enabled = (self.selected_card.left == right_value or
-                             self.selected_card.right == right_value)
-
-        if self.round_over or self.game.current_player_index != 0:
-            left_enabled = False
-            right_enabled = False
-
-        self.left_button.config(state=tk.NORMAL if left_enabled else tk.DISABLED,
-                                bg="#2a9d8f" if left_enabled else "#777777")
-        self.right_button.config(state=tk.NORMAL if right_enabled else tk.DISABLED,
-                                 bg="#2a9d8f" if right_enabled else "#777777")
+        state = tk.NORMAL if both_sides else tk.DISABLED
+        color = "#2a9d8f" if both_sides else "#777777"
+        self.left_button.config(state=state, bg=color)
+        self.right_button.config(state=state, bg=color)
 
     def select_card(self, card):
-        if self.round_over or self.game.current_player_index != 0:
+        if self.game.index_current_player != 0:
             return
-        self.selected_card = card
-        self.refresh_ui()
+
+        hand = self.player1.hand
+        idx = hand.index(card)
+
+        # أول حركة في الراوند: اللوحة فاضية
+        if not self.game.border.cards_on_border:
+            self.game.play(idx)
+            self._after_human_move()
+            return
+
+        sides = self._valid_sides(card)
+
+        if not sides:
+            self.status_label.config(text="This tile can't be played!")
+            # لو معاك ولا كارت ينفع، play بتسحب من البنك أو بتعدي الدور
+            if not self.game.ai.get_legal_moves(hand, self.game.border):
+                self.game.play()
+                self._after_human_move()
+            return
+
+        if len(sides) == 2:
+            # ينفع من الجنبين: نفعّل الزراريين ونستنى الاختيار
+            self.selected_card = card
+            self.refresh_ui()
+            return
+
+        side = next(iter(sides))
+        self.game.play(idx, 1 if side == "left" else 2)
+        self._after_human_move()
 
     def play_card(self, side):
-        if self.round_over or self.game.current_player_index != 0:
+        # بتتنادى من زرار Left / Right
+        if not self.selected_card or self.game.index_current_player != 0:
             return
-        if not self.selected_card:
-            self.status_label.config(text="Select a tile first!")
-            return
+        idx = self.player1.hand.index(self.selected_card)
+        self.game.play(idx, 1 if side == "left" else 2)
+        self._after_human_move()
 
-        if self.player1.put_card(self.selected_card, self.game.border, side=side):
-            self.selected_card = None
-            self.refresh_ui()
-            if not self.check_round_end():
-                self.game.next_turn()
-                self.status_label.config(text="Computer turn...")
-                self.root.after(700, self.bot_turn)
-        else:
-            self.status_label.config(text="Invalid move! The numbers do not match this side.")
-
-    def draw_card(self):
-        if self.round_over or self.game.current_player_index != 0:
-            return
-        if self.player1.has_card(self.game.border):
-            self.status_label.config(text="You have a playable tile. You do not need to draw.")
-            return
-        if not self.game.dominoesbank:
-            self.status_label.config(text="The bank is empty. No tile can be drawn.")
-            return
-
-        drawn = self.game.dominoesbank.pop()
-        self.player1.add_card(drawn)
-        self.status_label.config(text=f"You drew [{drawn.left}|{drawn.right}] from the bank.")
+    def _after_human_move(self):
+        self.selected_card = None
         self.refresh_ui()
-
-    def pass_turn(self):
-        if self.round_over or self.game.current_player_index != 0:
+        if self._game_over():
             return
-        if self.player1.has_card(self.game.border) or len(self.game.dominoesbank) > 0:
-            self.status_label.config(text="You cannot pass while a playable move or bank tiles are available.")
-            return
+        self._schedule_computer()
 
-        self.status_label.config(text="Turn passed to the computer...")
-        if not self.check_round_end():
-            self.game.next_turn()
-            self.root.after(700, self.bot_turn)
-
-    def bot_turn(self):
-        if self.round_over or self.game.current_player_index != 1:
-            return
-
-        valid_cards = self.player2.has_card(self.game.border)
-        if valid_cards:
-            card = valid_cards[0]
-            self.player2.put_card(card, self.game.border)
-            self.status_label.config(text=f"Computer played [{card.left}|{card.right}]. Your turn!")
-            self.refresh_ui()
-            if not self.check_round_end():
-                self.game.next_turn()
-        elif len(self.game.dominoesbank) > 0:
-            drawn = self.game.dominoesbank.pop()
-            self.player2.add_card(drawn)
-            self.status_label.config(text="Computer is drawing a tile...")
-            self.refresh_ui()
-            self.root.after(600, self.bot_turn)
+    def _schedule_computer(self):
+        if self.game.index_current_player != 0:
+            self.status_label.config(text="Computer turn...")
+            self.root.after(700, self.computer_turn)
+        elif not self.game.ai.get_legal_moves(self.player1.hand, self.game.border):
+            # مفيش ولا كارت ينفع: نسحب من البنك أو نعدي الدور تلقائي
+            self.status_label.config(text="No playable tile - drawing from the bank...")
+            self.root.after(700, self._auto_draw)
         else:
-            self.status_label.config(text="Computer has no valid move. Your turn!")
-            if not self.check_round_end():
-                self.game.next_turn()
+            self.status_label.config(text="Your turn!")
 
-    def check_round_end(self):
-        p0_has = self.player1.has_card(self.game.border)
-        p1_has = self.player2.has_card(self.game.border)
-        bank_empty = (len(self.game.dominoesbank) == 0)
+    def _auto_draw(self):
+        if self.game.index_current_player != 0:
+            return
+        self.game.play()          # بتسحب لحد ما يطلع كارت ينفع، أو بتعدي الدور
+        self.refresh_ui()
+        if self._game_over():
+            return
+        self._schedule_computer()
 
-        if len(self.player1.hand) == 0 or len(self.player2.hand) == 0 or (not p0_has and not p1_has and bank_empty):
-            self.round_over = True
-            s0 = self.player1.calculate_score()
-            s1 = self.player2.calculate_score()
+    def computer_turn(self):
+        if self.game.index_current_player == 0:
+            return
+        self.game.play()          # الكمبيوتر بيلعب لوحده جوه play
+        self.refresh_ui()
+        if self._game_over():
+            return
+        self._schedule_computer()
 
-            if s0 < s1:
-                pts = s1 - s0
-                self.total_scores[0] += pts
-                msg = f"You won the round and earned {pts} points."
-            elif s1 < s0:
-                pts = s0 - s1
-                self.total_scores[1] += pts
-                msg = f"Computer won the round and earned {pts} points."
-            else:
-                msg = "The round ended in a tie!"
+    def _game_over(self):
+        """لو اللعبة خلصت (حد وصل لـ max_score) نعرض الفايز ونبدأ لعبة جديدة."""
+        if not self.game.end_game():
+            return False
 
-            self.refresh_ui()
+        s1, s2 = self.player1.score, self.player2.score
+        if s1 > s2:
+            messagebox.showinfo("Congratulations!", f"You won the match! ({s1} - {s2})")
+        elif s2 > s1:
+            messagebox.showinfo("Match Over", f"Computer won the match! ({s2} - {s1})")
+        else:
+            messagebox.showinfo("Match Over", f"The match ended in a tie! ({s1} - {s2})")
 
-            if self.total_scores[0] >= self.target_score:
-                messagebox.showinfo("Congratulations!", f"You won the match! ({self.total_scores[0]} points)")
-                self.reset_match()
-            elif self.total_scores[1] >= self.target_score:
-                messagebox.showinfo("Match Over", f"Computer won the match! ({self.total_scores[1]} points)")
-                self.reset_match()
-            else:
-                messagebox.showinfo("Round Over", f"{msg}\nScore: {self.total_scores[0]} - {self.total_scores[1]}")
-                self.new_round()
-            return True
-        return False
+        self.new_round()
+        return True
