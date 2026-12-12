@@ -54,7 +54,6 @@ class Game:
 
     def end_round(self):    
      current_player = self.players[self.index_current_player]
-    # Case 1: A player finished all dominoes
      if len(current_player.hand) == 0:
         self.update_score()
         return True
@@ -67,7 +66,6 @@ class Game:
             )
             if legal_moves:
                 return False
-        # Game is blocked
         player1 = self.players[0]
         player2 = self.players[1]
         points1 = player1.sum_of_hand()

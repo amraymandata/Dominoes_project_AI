@@ -11,7 +11,6 @@ class DominoGUI:
         self.root.geometry("950x700")
         self.root.configure(bg="#20070A") 
 
-        # تجهيز اللوجيك الخاص بك
         self.game = g.Game()
         self.player1 = p.Player("You")
         self.player2 = p.Player("Computer", is_computer=True)
@@ -33,7 +32,6 @@ class DominoGUI:
         self.bank_label = tk.Label(top_frame, text="Bank: 14", font=("Arial", 12, "bold"), fg="#ffd166", bg="#060e0b")
         self.bank_label.pack(side=tk.LEFT, padx=20)
 
-        # الاسكور + الجملة اللي تحته في اليمين فوق
         info_frame = tk.Frame(top_frame, bg="#060e0b")
         info_frame.pack(side=tk.RIGHT)
 
@@ -53,7 +51,6 @@ class DominoGUI:
 
         tk.Label(self.root, text="Your Hand", font=("Arial", 11, "bold"), fg="#d8f3dc", bg="#20070A").pack(side=tk.BOTTOM, pady=(5, 0))
 
-        # أزرار التحكم
         ctrl_frame = tk.Frame(self.root, bg="#20070A", pady=5)
         ctrl_frame.pack(side=tk.BOTTOM)
 
@@ -142,12 +139,10 @@ class DominoGUI:
         cv.create_rectangle(1, 1, w - 1, h - 1, outline=border_color, width=border_w)
 
         if vertical:
-            # فوق = up ، تحت = down
             cv.create_line(6, half, w - 6, half, fill="#333333", width=2)
             self._draw_pips(cv, 0, 0, half, card.up, "#1d3557", False)
             self._draw_pips(cv, 0, half, half, card.down, "#e63946", False)
         else:
-            # على اللوحة: الشمال = down ، اليمين = up (زي ما play بتحطها)
             cv.create_line(half, 6, half, h - 6, fill="#333333", width=2)
             self._draw_pips(cv, 0, 0, half, card.down, "#1d3557", True)
             self._draw_pips(cv, half, 0, half, card.up, "#e63946", True)
@@ -165,7 +160,6 @@ class DominoGUI:
         self.bank_label.config(text=f"Bank: {bank_count}")
         self.score_label.config(text=f"Score -> {self.player1.name}: {self.player1.score} | {self.player2.name}: {self.player2.score}")
 
-        # Show the backs of the computer's tiles and bank tiles.
         for frame in (self.computer_cards_frame, self.bank_cards_frame):
             for w in frame.winfo_children():
                 w.destroy()
@@ -174,18 +168,15 @@ class DominoGUI:
                  bg="#491017", font=("Arial", 10, "bold")).pack(side=tk.LEFT, padx=4)
         self._show_hidden_cards(self.computer_cards_frame, len(self.player2.hand))
 
-        # البنك بشكل رأسي
         tk.Label(self.bank_cards_frame, text="Bank:", fg="white",
                  bg="#491017", font=("Arial", 10, "bold")).pack(side=tk.TOP, pady=(0, 4))
         self._show_hidden_cards(self.bank_cards_frame, bank_count, vertical=True)
 
-        # تحديث اللوحة
         for w in self.board_inner.winfo_children():
             w.destroy()
         for card in self.game.border.cards_on_border:
             self._create_card_widget(self.board_inner, card, is_hand=False).pack(side=tk.LEFT, padx=3)
 
-        # تحديث يد اللاعب
         for w in self.hand_frame.winfo_children():
             w.destroy()
         for card in self.player1.hand:
@@ -206,7 +197,6 @@ class DominoGUI:
             card_back.pack_propagate(False)
 
     def _valid_sides(self, card):
-        """بترجّع الجهات اللي الكارد دي تنفع فيها: {"left"} أو {"right"} أو الاتنين."""
         legal = self.game.ai.get_legal_moves(self.player1.hand, self.game.border)
         return {side for c, side in legal if c == card}
 
@@ -228,7 +218,6 @@ class DominoGUI:
         hand = self.player1.hand
         idx = hand.index(card)
 
-        # أول حركة في الراوند: اللوحة فاضية
         if not self.game.border.cards_on_border:
             self.game.play(idx)
             self._after_human_move()
@@ -238,7 +227,6 @@ class DominoGUI:
 
         if not sides:
             self.status_label.config(text="This tile can't be played!")
-            # لو معاك ولا كارت ينفع، play بتسحب من البنك أو بتعدي الدور
             if not self.game.ai.get_legal_moves(hand, self.game.border):
                 self.game.play()
                 self._after_human_move()
@@ -272,7 +260,6 @@ class DominoGUI:
             self.status_label.config(text="Computer turn...")
             self.root.after(700, self.computer_turn)
         elif not self.game.ai.get_legal_moves(self.player1.hand, self.game.border):
-            # مفيش ولا كارت ينفع: نسحب من البنك أو نعدي الدور تلقائي
             self.status_label.config(text="No playable tile - drawing from the bank...")
             self.root.after(700, self._auto_draw)
         else:
@@ -297,7 +284,6 @@ class DominoGUI:
         self._schedule_computer()
 
     def _game_over(self):
-        """لو اللعبة خلصت (حد وصل لـ max_score) نعرض الفايز ونبدأ لعبة جديدة."""
         if not self.game.end_game():
             return False
 

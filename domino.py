@@ -1,5 +1,4 @@
 
-#up == right , down == left
 class domino :
     def __init__(self, up,down):
         self.up = up
@@ -7,7 +6,7 @@ class domino :
     def flip(self):
         self.up, self.down = self.down, self.up
 
-class border:   #الارض
+class border:  
     def __init__(self):
         self.left = -1
         self.right = -1
