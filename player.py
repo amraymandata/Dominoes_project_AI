@@ -6,15 +6,13 @@ class Player:
         self.hand = []
         self.score = 0
         self.is_computer = is_computer
-    def add_to_hand(self, domino): #توزيع الورق 
+    def add_to_hand(self, domino):
         self.hand.append(domino)
 
-    def check_borderSides(self, card, border): #هانلعب ف انهي حتة (طريقة اللعب)
+    def check_borderSides(self, card, border): 
        if border.left == -1 and border.right == -1:
            return True
        
-    def sum_of_hand(self): #حساب السكور النهائي
+    def sum_of_hand(self): 
         return sum(domino.up + domino.down for domino in self.hand)        
-
-
-        
+    

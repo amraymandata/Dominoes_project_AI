@@ -9,7 +9,7 @@ class DominoGUI:
         self.root = root
         self.root.title("Dominoes")
         self.root.geometry("950x700")
-        self.root.configure(bg="#20070A")  # خلفية ترابيزة خضراء
+        self.root.configure(bg="#20070A") 
 
         # تجهيز اللوجيك الخاص بك
         self.game = g.Game()
@@ -24,7 +24,6 @@ class DominoGUI:
         self.new_round()
 
     def _build_ui(self):
-        # الشريط العلوي: عدد ورق الكمبيوتر والسوق على الشمال، والاسكور والرسالة على اليمين
         top_frame = tk.Frame(self.root, bg="#060e0b", pady=10, padx=15)
         top_frame.pack(side=tk.TOP, fill=tk.X)
 
@@ -46,12 +45,9 @@ class DominoGUI:
                                      fg="white", bg="#060e0b", anchor="e")
         self.status_label.pack(anchor="e", pady=(4, 0))
 
-        # ورق الكمبيوتر في السنتر فوق (من غير fill عشان يتوسّط)
         self.computer_cards_frame = tk.Frame(self.root, bg="#20070A")
         self.computer_cards_frame.pack(side=tk.TOP, pady=8)
 
-        # الأجزاء السفلية بتتحزم الأول عشان تفضل ظاهرة دايماً
-        # ورق اللاعب في السنتر تحت (من غير fill عشان يتوسّط)
         self.hand_frame = tk.Frame(self.root, bg="#060e0b", pady=12, padx=10)
         self.hand_frame.pack(side=tk.BOTTOM, pady=10)
 
@@ -74,14 +70,12 @@ class DominoGUI:
         tk.Button(ctrl_frame, text="New Game", bg="#e76f51", fg="white",
                   command=self.reset_match, **btn_style).pack(side=tk.LEFT, padx=5)
 
-        # الوسط: اللوحة + ورق البنك بشكل رأسي في اليمين
         middle_frame = tk.Frame(self.root, bg="#20070A")
         middle_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=20, pady=10)
 
         self.bank_cards_frame = tk.Frame(middle_frame, bg="#20070A")
         self.bank_cards_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(10, 0))
 
-        # Board area (Board) مع شريط تمرير أفقي
         board_container = tk.Frame(middle_frame, bg="#614D37", bd=3, relief=tk.SUNKEN)
         board_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
@@ -100,15 +94,13 @@ class DominoGUI:
         self.new_round()
 
     def new_round(self):
-        self.game.start_game()   # بتصفّر الاسكور وتوزّع الورق من الأول
+        self.game.start_game()  
         self.selected_card = None
         self.status_label.config(text="A new game has started.")
         self.refresh_ui()
         self._schedule_computer()
 
-    # ---------- رسم النقط على القطعة ----------
     def _draw_pips(self, cv, x0, y0, size, n, color, horizontal):
-        # مواضع النقط على شبكة 3x3 (صف، عمود)
         if horizontal:
             six = [(0, 0), (0, 1), (0, 2), (2, 0), (2, 1), (2, 2)]
         else:
@@ -123,7 +115,6 @@ class DominoGUI:
             6: six,
         }
         if n not in layouts:
-            # احتياطي لو في رقم أكبر من 6
             cv.create_text(x0 + size / 2, y0 + size / 2, text=str(n), fill=color, font=("Arial", 14, "bold"))
             return
         r = max(3, size * 0.09)
@@ -138,7 +129,7 @@ class DominoGUI:
         border_color = "#e63946" if is_selected else "#333333"
         border_w = 3 if is_selected else 1
 
-        half = 44  # حجم نص القطعة
+        half = 44  
         is_double = (card.up == card.down)
         vertical = is_hand or is_double
 
@@ -214,7 +205,6 @@ class DominoGUI:
                 card_back.pack(side=tk.LEFT, padx=2)
             card_back.pack_propagate(False)
 
-    # ---------- الربط مع game.play ----------
     def _valid_sides(self, card):
         """بترجّع الجهات اللي الكارد دي تنفع فيها: {"left"} أو {"right"} أو الاتنين."""
         legal = self.game.ai.get_legal_moves(self.player1.hand, self.game.border)
@@ -255,7 +245,6 @@ class DominoGUI:
             return
 
         if len(sides) == 2:
-            # ينفع من الجنبين: نفعّل الزراريين ونستنى الاختيار
             self.selected_card = card
             self.refresh_ui()
             return
@@ -265,7 +254,6 @@ class DominoGUI:
         self._after_human_move()
 
     def play_card(self, side):
-        # بتتنادى من زرار Left / Right
         if not self.selected_card or self.game.index_current_player != 0:
             return
         idx = self.player1.hand.index(self.selected_card)
@@ -293,7 +281,7 @@ class DominoGUI:
     def _auto_draw(self):
         if self.game.index_current_player != 0:
             return
-        self.game.play()          # بتسحب لحد ما يطلع كارت ينفع، أو بتعدي الدور
+        self.game.play()        
         self.refresh_ui()
         if self._game_over():
             return
@@ -302,7 +290,7 @@ class DominoGUI:
     def computer_turn(self):
         if self.game.index_current_player == 0:
             return
-        self.game.play()          # الكمبيوتر بيلعب لوحده جوه play
+        self.game.play()         
         self.refresh_ui()
         if self._game_over():
             return

@@ -14,27 +14,26 @@ class Game:
     def add_player(self, player):
         self.players.append(player)
 
-    def start_game(self): #بداية لعبة جديدة خالص
+    def start_game(self): 
       self.border = d.border()
 
       self.index_current_player = 0
 
       self.dominoes_bank = [             
         d.domino(i, j)
-        for i in range(7)        #بيكريت الدومنة
+        for i in range(7)        
         for j in range(i, 7)
     ]
       random.shuffle(self.dominoes_bank)
 
-      for player in self.players:    #بيinitialize لكل لاعب حاجاته
+      for player in self.players:   
         player.hand = []
         player.score = 0
 
       for player in self.players:
         for i in range(7):
-            player.add_to_hand(self.dominoes_bank.pop())      #توزيع الورق للاعبين
-
-    def restart_round(self):        #راوند جديدة 
+            player.add_to_hand(self.dominoes_bank.pop())     
+    def restart_round(self):        
         self.border = d.border()
         self.index_current_player = 0
         self.dominoes_bank = [d.domino(i, j) for i in range(7) for j in range(i, 7)]
@@ -44,7 +43,7 @@ class Game:
             for i in range(7):
                 player.add_to_hand(self.dominoes_bank.pop())
 
-    def update_score(self):    #السكور
+    def update_score(self):    
      current_player = self.players[self.index_current_player]
 
      previous_player = self.players[
@@ -53,15 +52,15 @@ class Game:
      current_player.score += previous_player.sum_of_hand()
 
 
-    def end_round(self):    #نهاية الراوند بس اللعبة لسة ماخلصتش
+    def end_round(self):    
      current_player = self.players[self.index_current_player]
     # Case 1: A player finished all dominoes
      if len(current_player.hand) == 0:
         self.update_score()
         return True
-    # Case 2: Bank is empty
+    
      if len(self.dominoes_bank) == 0:
-        # Check if all players have no legal moves
+        
         for player in self.players:
             legal_moves = self.ai.get_legal_moves(
                 player.hand, self.border
@@ -82,17 +81,17 @@ class Game:
         return True
      return False
     
-    def switch_player(self):      #تبديل الادوار
+    def switch_player(self):     
      self.index_current_player = (
         self.index_current_player + 1 ) % len(self.players)
 
-    def end_game(self):     #اللعبة خلصت خالص
+    def end_game(self):    
         for player in self.players:
             if player.score >= self.max_score:
                 return True
         return False
    
-    def Pull_cards(self,player):    #السحب من البنك
+    def Pull_cards(self,player):    
         legal_moves = self.ai.get_legal_moves(player.hand, self.border)
         while not legal_moves:
             if len(self.dominoes_bank) == 0:
@@ -115,17 +114,14 @@ class Game:
 
      player = self.players[self.index_current_player]
 
-    # 1. Get legal moves
      legal_moves = self.ai.get_legal_moves(player.hand, self.border)
 
-    # 2. Draw cards if no legal moves
      if not legal_moves:
         has_move = self.Pull_cards(player)
 
         if has_move:
             legal_moves = self.ai.get_legal_moves(player.hand, self.border)
 
-    # 3. If no moves, check round
      if not legal_moves:
 
         if self.end_round():
@@ -140,7 +136,6 @@ class Game:
 
         return
 
-    # 4. Choose move
      if player.is_computer:
 
         card, side = self.ai.choose_move(player.hand, self.border)
@@ -155,7 +150,6 @@ class Game:
 
         card = player.hand[card_index]
 
-        # First move
         if not self.border.cards_on_border:
             side = "first"
 
@@ -169,11 +163,9 @@ class Game:
             else:
                 side = "right"
 
-            # Check if selected card can be played on chosen side
             if (card, side) not in legal_moves:
                 return
 
-    # 5. Place domino on border
      if side == "first":
 
         self.border.cards_on_border.append(card)
@@ -194,10 +186,8 @@ class Game:
 
         self.border.add_right(card)
 
-    # 6. Remove card from hand
      player.hand.remove(card)
 
-    # 7. Check if round ended
      if self.end_round():
 
         if self.end_game():
@@ -207,9 +197,3 @@ class Game:
 
      else:
         self.switch_player()    
-
-
-
-        
-
-

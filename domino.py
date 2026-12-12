@@ -13,11 +13,11 @@ class border:   #الارض
         self.right = -1
         self.cards_on_border = []
         
-    def add_left(self,card):  #اكشن اللعب نفسه 
+    def add_left(self,card): 
         self.cards_on_border.insert(0, card)
         self.left = self.cards_on_border[0].down
 
-    def add_right(self,card):   #اكشن اللعب نفسه 
+    def add_right(self,card):   
         self.cards_on_border.append(card)
         self.right = self.cards_on_border[-1].up
     
