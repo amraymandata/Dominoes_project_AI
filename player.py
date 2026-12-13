@@ -9,10 +9,7 @@ class Player:
     def add_to_hand(self, domino):
         self.hand.append(domino)
 
-    def check_borderSides(self, card, border): 
-       if border.left == -1 and border.right == -1:
-           return True
-       
+   
     def sum_of_hand(self): 
         return sum(domino.up + domino.down for domino in self.hand)        
     
