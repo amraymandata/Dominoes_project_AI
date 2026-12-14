@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#1f7a4a"/><stop offset="1" stop-color="#0b3d24"/></radialGradient>
+    <g id="h"><rect width="120" height="60" rx="9" fill="#fafafa" stroke="#222" stroke-width="2.5"/><line x1="60" y1="6" x2="60" y2="54" stroke="#222" stroke-width="2.5"/></g>
+    <g id="v"><rect width="60" height="120" rx="9" fill="#fafafa" stroke="#222" stroke-width="2.5"/><line x1="6" y1="60" x2="54" y2="60" stroke="#222" stroke-width="2.5"/></g>
+    <g id="back"><rect width="44" height="80" rx="7" fill="#2b2b2b" stroke="#888" stroke-width="2"/><line x1="5" y1="40" x2="39" y2="40" stroke="#888" stroke-width="2"/></g>
+  </defs>
+  <rect width="1000" height="640" rx="14" fill="url(#felt)"/>
+  <rect width="1000" height="36" rx="14" fill="#14301f"/>
+  <text x="20" y="24" fill="#eee" font-size="15">Dominoes AI</text>
+
+  <!-- score panel -->
+  <rect x="20" y="52" width="210" height="70" rx="10" fill="#000" fill-opacity="0.35"/>
+  <text x="34" y="80" fill="#fff" font-size="17">You: 42</text>
+  <text x="34" y="106" fill="#ffd54f" font-size="17">Computer: 37 &#160;|&#160; Target: 101</text>
+
+  <!-- opponent hidden -->
+  <text x="500" y="62" text-anchor="middle" fill="#cfe" font-size="16">Computer's hand</text>
+  <g>
+    <use href="#back" x="330" y="72"/><use href="#back" x="384" y="72"/><use href="#back" x="438" y="72"/>
+    <use href="#back" x="492" y="72"/><use href="#back" x="546" y="72"/><use href="#back" x="600" y="72"/>
+  </g>
+
+  <!-- chain -->
+  <g transform="translate(130,270)">
+    <use href="#h" x="0" y="0"/><use href="#h" x="130" y="0"/><use href="#h" x="260" y="0"/>
+    <use href="#h" x="390" y="0"/><use href="#h" x="520" y="0"/><use href="#h" x="650" y="0"/>
+    <g fill="#111">
+      <circle cx="20" cy="20" r="5"/><circle cx="40" cy="40" r="5"/><circle cx="30" cy="30" r="5"/><circle cx="90" cy="30" r="5"/>
+      <circle cx="140" cy="30" r="5"/><circle cx="170" cy="18" r="5"/><circle cx="170" cy="42" r="5"/><circle cx="200" cy="30" r="5"/><circle cx="220" cy="18" r="5"/><circle cx="240" cy="42" r="5"/>
+      <circle cx="270" cy="18" r="5"/><circle cx="290" cy="42" r="5"/><circle cx="330" cy="30" r="5"/><circle cx="360" cy="18" r="5"/><circle cx="380" cy="42" r="5"/>
+      <circle cx="410" cy="18" r="5"/><circle cx="430" cy="42" r="5"/><circle cx="450" cy="30" r="5"/><circle cx="480" cy="18" r="5"/><circle cx="500" cy="42" r="5"/>
+      <circle cx="540" cy="30" r="5"/><circle cx="590" cy="30" r="5"/><circle cx="610" cy="18" r="5"/><circle cx="630" cy="42" r="5"/>
+      <circle cx="670" cy="30" r="5"/><circle cx="730" cy="18" r="5"/><circle cx="750" cy="42" r="5"/>
+    </g>
+  </g>
+  <text x="500" y="250" text-anchor="middle" fill="#cfe" font-size="16">Board</text>
+
+  <!-- hand -->
+  <text x="500" y="445" text-anchor="middle" fill="#cfe" font-size="16">Your hand</text>
+  <g>
+    <use href="#v" x="115" y="460"/><use href="#v" x="205" y="460"/><use href="#v" x="295" y="460"/>
+    <use href="#v" x="385" y="460" />
+    <use href="#v" x="475" y="460"/><use href="#v" x="565" y="460"/><use href="#v" x="655" y="460"/>
+    <g fill="#111">
+      <circle cx="132" cy="480" r="5"/><circle cx="158" cy="504" r="5"/><circle cx="145" cy="492" r="5"/><circle cx="145" cy="548" r="5"/>
+      <circle cx="222" cy="480" r="5"/><circle cx="248" cy="480" r="5"/><circle cx="222" cy="504" r="5"/><circle cx="248" cy="504" r="5"/><circle cx="235" cy="560" r="5"/>
+      <circle cx="312" cy="492" r="5"/><circle cx="338" cy="492" r="5"/><circle cx="312" cy="560" r="5"/><circle cx="338" cy="560" r="5"/>
+      <circle cx="415" cy="492" r="5"/><circle cx="415" cy="548" r="5"/>
+      <circle cx="492" cy="480" r="5"/><circle cx="518" cy="504" r="5"/><circle cx="505" cy="548" r="5"/>
+      <circle cx="582" cy="480" r="5"/><circle cx="608" cy="504" r="5"/><circle cx="595" cy="492" r="5"/><circle cx="582" cy="548" r="5"/><circle cx="608" cy="560" r="5"/>
+      <circle cx="685" cy="492" r="5"/><circle cx="685" cy="548" r="5"/><circle cx="672" cy="560" r="5"/><circle cx="698" cy="560" r="5"/>
+    </g>
+    <rect x="385" y="460" width="60" height="120" rx="9" fill="none" stroke="#ffd54f" stroke-width="4"/>
+  </g>
+
+  <!-- buttons -->
+  <rect x="800" y="470" width="150" height="46" rx="8" fill="#ffd54f"/><text x="875" y="500" text-anchor="middle" font-size="18" font-weight="700" fill="#222">&#9664; Left</text>
+  <rect x="800" y="528" width="150" height="46" rx="8" fill="#ffd54f"/><text x="875" y="558" text-anchor="middle" font-size="18" font-weight="700" fill="#222">Right &#9654;</text>
+</svg>
